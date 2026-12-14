@@ -10,12 +10,24 @@ const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
 app.use(helmet());
+// const allowedOrigins = [
+//   "http://localhost:5173",
+//   ...(process.env.CLIENT_URL || "")
+//     .split(",")
+//     .map(url => url.trim())
+//     .filter(Boolean)
+// ];
+
+// app.use(cors({
+//   origin: allowedOrigins,
+//   credentials: true,
+//   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+//   allowedHeaders: ["Content-Type", "Authorization", "Idempotency-Key"]
+// }));
+
 const allowedOrigins = [
   "http://localhost:5173",
-  ...(process.env.CLIENT_URL || "")
-    .split(",")
-    .map(url => url.trim())
-    .filter(Boolean)
+  "https://digital-payment-wallet-system.vercel.app"
 ];
 
 app.use(cors({
