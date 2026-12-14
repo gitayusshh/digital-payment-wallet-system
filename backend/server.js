@@ -10,18 +10,94 @@ const errorHandler = require("./middleware/errorHandler");
 
 const app = express();
 app.use(helmet());
-app.use(cors({ origin: process.env.CLIENT_URL?.split(",") || "http://localhost:5173" }));
+const allowedOrigins = [
+  "http://localhost:5173",
+  ...(process.env.CLIENT_URL || "")
+    .split(",")
+    .map(url => url.trim())
+    .filter(Boolean)
+];
+
+app.use(cors({
+  origin: allowedOrigins,
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization", "Idempotency-Key"]
+}));
+// app.use(
+//   cors({
+//     origin: process.env.CLIENT_URL?.split(",") || "http://localhost:5173",
+//   }),
+// );
 app.use(express.json({ limit: "20kb" }));
 app.use(morgan("dev"));
-app.use("/api/auth", rateLimit({ windowMs: 15 * 60 * 1000, limit: 30, standardHeaders: true, legacyHeaders: false }));
-app.use("/api/transfers", rateLimit({ windowMs: 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false }));
-app.use("/api/payments/simulate", rateLimit({ windowMs: 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false }));
-app.use("/api/payments/webhook", rateLimit({ windowMs: 60 * 1000, limit: 120, standardHeaders: true, legacyHeaders: false }));
-app.use("/api/payments/retry", rateLimit({ windowMs: 60 * 1000, limit: 5, standardHeaders: true, legacyHeaders: false }));
-app.use("/api/wallet/add-money", rateLimit({ windowMs: 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false }));
-app.use("/api/refunds", rateLimit({ windowMs: 10 * 60 * 1000, limit: 20, standardHeaders: true, legacyHeaders: false }));
+app.use(
+  "/api/auth",
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 30,
+    standardHeaders: true,
+    legacyHeaders: false,
+  }),
+);
+app.use(
+  "/api/transfers",
+  rateLimit({
+    windowMs: 60 * 1000,
+    limit: 20,
+    standardHeaders: true,
+    legacyHeaders: false,
+  }),
+);
+app.use(
+  "/api/payments/simulate",
+  rateLimit({
+    windowMs: 60 * 1000,
+    limit: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+  }),
+);
+app.use(
+  "/api/payments/webhook",
+  rateLimit({
+    windowMs: 60 * 1000,
+    limit: 120,
+    standardHeaders: true,
+    legacyHeaders: false,
+  }),
+);
+app.use(
+  "/api/payments/retry",
+  rateLimit({
+    windowMs: 60 * 1000,
+    limit: 5,
+    standardHeaders: true,
+    legacyHeaders: false,
+  }),
+);
+app.use(
+  "/api/wallet/add-money",
+  rateLimit({
+    windowMs: 60 * 1000,
+    limit: 10,
+    standardHeaders: true,
+    legacyHeaders: false,
+  }),
+);
+app.use(
+  "/api/refunds",
+  rateLimit({
+    windowMs: 10 * 60 * 1000,
+    limit: 20,
+    standardHeaders: true,
+    legacyHeaders: false,
+  }),
+);
 
-app.get("/api/health", (req, res) => res.json({ status: "ok", service: "digital-wallet-api" }));
+app.get("/api/health", (req, res) =>
+  res.json({ status: "ok", service: "digital-wallet-api" }),
+);
 app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/wallet", require("./routes/walletRoutes"));
 app.use("/api/transfers", require("./routes/transferRoutes"));
@@ -34,5 +110,9 @@ app.use(notFound);
 app.use(errorHandler);
 
 const PORT = process.env.PORT || 5001;
-connectDB().then(() => app.listen(PORT, () => console.log(`API running on ${PORT}`)))
-  .catch((err) => { console.error("Database connection failed", err); process.exit(1); });
+connectDB()
+  .then(() => app.listen(PORT, () => console.log(`API running on ${PORT}`)))
+  .catch((err) => {
+    console.error("Database connection failed", err);
+    process.exit(1);
+  });
