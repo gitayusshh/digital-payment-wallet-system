@@ -1,0 +1,10 @@
+const router = require("express").Router();
+const c = require("../controllers/transferController");
+const { protect } = require("../middleware/auth");
+const validate = require("../middleware/validate");
+const schemas = require("../validations/schemas");
+router.use(protect);
+router.post("/", validate(schemas.transfer), c.createTransfer);
+router.get("/", c.listTransfers);
+router.get("/:id", c.transferDetails);
+module.exports = router;

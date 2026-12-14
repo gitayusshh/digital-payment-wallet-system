@@ -1,0 +1,11 @@
+const router = require("express").Router();
+const c = require("../controllers/walletController");
+const { protect } = require("../middleware/auth");
+const validate = require("../middleware/validate");
+const schemas = require("../validations/schemas");
+router.use(protect);
+router.get("/", c.getWallet);
+router.post("/add-money", validate(schemas.amount), c.addMoney);
+router.get("/transactions", c.walletTransactions);
+router.get("/search-users", c.searchUsers);
+module.exports = router;

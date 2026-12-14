@@ -1,0 +1,10 @@
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+export default function Auth({ mode }) {
+  const isRegister = mode === "register"; const { login, register } = useAuth(); const nav = useNavigate();
+  const [form,setForm]=useState({name:"",email:"",mobile:"",password:""}); const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
+  const change=e=>setForm({...form,[e.target.name]:e.target.value});
+  async function submit(e){e.preventDefault();setError("");setBusy(true);try{if(isRegister) await register(form);else await login({email:form.email,password:form.password});nav("/dashboard");}catch(err){setError(err.response?.data?.message||"Unable to continue. Please try again.");}finally{setBusy(false);}}
+  return <div className="auth-page"><div className="auth-card"><div className="brand auth-brand">◈ NovaPay</div><h1>{isRegister?"Create your wallet":"Welcome back"}</h1><p className="muted">{isRegister?"Register to start using your simulated digital wallet.":"Sign in to securely access your wallet."}</p>{error&&<div className="alert error">{error}</div>}<form onSubmit={submit}>{isRegister&&<><label>Full name<input name="name" value={form.name} onChange={change} required minLength="2"/></label><label>Mobile number<input name="mobile" value={form.mobile} onChange={change} required pattern="[0-9]{10,15}" title="Enter 10 to 15 digits"/></label></>}<label>Email or mobile<input name="email" value={form.email} onChange={change} required/></label><label>Password<input type="password" name="password" value={form.password} onChange={change} required minLength="8"/></label><button className="btn btn-primary full" disabled={busy}>{busy?"Please wait…":isRegister?"Create account":"Sign in"}</button></form><p className="auth-switch">{isRegister?"Already registered?":"New to NovaPay?"} <Link to={isRegister?"/login":"/register"}>{isRegister?"Sign in":"Create account"}</Link></p><small className="muted">Demo only · No real money is processed</small></div></div>;
+}
