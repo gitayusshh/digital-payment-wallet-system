@@ -61,7 +61,7 @@ A modern full-stack fintech application designed to simulate digital payments, w
 ## Admin Login Credentials
 
 - **Email:** ayush@gmail.com
-- **Password:**ayush123456789
+- **Password:** ayush123456789
 - **Role:** Administrator
 
 Admin credentials are configured securely through backend environment variables.
