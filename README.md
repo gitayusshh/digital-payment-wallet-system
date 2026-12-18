@@ -60,7 +60,7 @@ A modern full-stack fintech application designed to simulate digital payments, w
 
 ## Admin Login Credentials
 
-- **Email:** ayush@gmail.com
+- **Email:** admin@example.com
 - **Password:** ayush123456789
 - **Role:** Administrator
 
